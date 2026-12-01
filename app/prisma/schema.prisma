@@ -677,16 +677,25 @@ model c_producto_no_conforme {
   created_by                      String
   firma_persona_identifico_pnc    String?                           @db.LongText
   firma_persona_origino_pnc       String?                           @db.LongText
-  firma_responsable               String                            @db.LongText
+  firma_responsable               String?                           @db.LongText
   empresa_id                      Int
   division_id                     Int
   contrato_id                     Int
   puesto_id                       Int
   isActive                        Boolean                           @default(true)
+  origen                          String                            @default("manual") @db.VarChar(12)
+  regla                           String?                           @db.VarChar(40)
+  registro_tabla                  String?                           @db.VarChar(60)
+  registro_id                     Int?
+  registro_origen                 String?                           @db.VarChar(255)
+  estado                          String                            @default("cerrado") @db.VarChar(12)
+  clave_unica                     String?                           @unique(map: "c_producto_no_conforme_clave_unica_key") @db.VarChar(191)
   e_archivos_producto_no_conforme e_archivos_producto_no_conforme[]
 
   @@index([cliente_id], map: "c_producto_no_conforme_cliente_id_fkey")
   @@index([corpo_id], map: "c_producto_no_conforme_corpo_id_fkey")
+  @@index([origen, regla, estado], map: "c_producto_no_conforme_origen_regla_estado_idx")
+  @@index([registro_tabla, registro_id], map: "c_producto_no_conforme_registro_idx")
 }
 
 model c_puesto_notas {
@@ -1369,6 +1378,7 @@ model e_actividades {
   frecuencia            String                 @db.LongText
   tipo_turno            String?                @default(dbgenerated("(_utf8mb4\\'D\\')")) @db.VarChar(10)
   es_revision_equipo    Boolean
+  tipo_formulario       String?                @db.VarChar(40)
   descripcion_actividad String                 @db.LongText
   firma_responsable     String                 @db.LongText
   fecha_fin             DateTime?              @db.Date
@@ -1418,10 +1428,16 @@ model e_actividades_puesto_plaza {
   created_at           DateTime
   updated_at           DateTime
   marcada              Boolean              @default(false)
+  marca_id             Int?
+  marcada_por          Int?
+  marcada_at           DateTime?
+  registro_tabla       String?              @db.VarChar(64)
+  registro_id          Int?
   e_actividades_puesto e_actividades_puesto @relation(fields: [actividad_puesto_id], references: [id], onDelete: Cascade)
 
   @@index([actividad_puesto_id], map: "e_actividad_actividad_puesto_id_fkey")
   @@index([plaza_id], map: "e_actividad_puesto_plaza_id_fkey")
+  @@index([marca_id])
 }
 
 model c_imagenes_checklist_supervision {
@@ -1579,6 +1595,22 @@ model n_ejecutivo_cuenta_coordinador {
   id                  Int @id @default(autoincrement())
   ejecutivo_cuenta_id Int
   coordinador_id      Int
+}
+
+model n_frecuencia_supervision {
+  id            Int      @id @default(autoincrement())
+  nivel         String   @db.VarChar(10)
+  referencia_id Int
+  periodo       String   @db.VarChar(10)
+  cantidad      Int
+  tolerancia    Int      @default(0)
+  activo        Boolean  @default(true)
+  created_at    DateTime @default(now()) @db.DateTime(0)
+  updated_at    DateTime @default(now()) @db.DateTime(0)
+  created_by    String?  @db.VarChar(100)
+
+  @@unique([nivel, referencia_id], map: "n_frecuencia_supervision_nivel_referencia_id_key")
+  @@index([activo], map: "n_frecuencia_supervision_activo_idx")
 }
 
 model n_mobile_variables {
