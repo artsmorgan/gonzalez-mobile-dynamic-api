@@ -31,6 +31,7 @@ export const MONITOREAPP_NEW_TABLES = [
     "c_imagenes_acta_entrega_producto",
     "c_imagenes_apertura_cierre_puesto",
     "c_imagenes_checklist_supervision",
+    "c_archivos_checklist_supervision",
     "c_imagenes_control_asistencia",
     "c_imagenes_registro_induccion_general",
     "c_imagenes_vehiculos_corporativos",
