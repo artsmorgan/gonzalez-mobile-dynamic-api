@@ -1305,6 +1305,8 @@ model e_registro_vehiculos {
   @@index([puesto_id], map: "FK_BB503B25955BE730")
 }
 
+// Comentario para forzar un update
+
 model e_tipo_documento {
   id     Int    @id @default(autoincrement())
   nombre String @db.VarChar(255)
