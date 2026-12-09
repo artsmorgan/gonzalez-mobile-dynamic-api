@@ -310,6 +310,7 @@ model c_checklist_supervision {
   updated_at                               DateTime?               @db.DateTime(0)
   updated_by                               Int?
   c_imagenes_checklist_supervision c_imagenes_checklist_supervision[]
+  c_archivos_checklist_supervision c_archivos_checklist_supervision[]
 
   @@index([cliente_id], map: "c_checklist_supervision_cliente_id_fkey")
   @@index([corpo_id], map: "c_checklist_supervision_corpo_id_fkey")
@@ -690,12 +691,15 @@ model c_producto_no_conforme {
   registro_origen                 String?                           @db.VarChar(255)
   estado                          String                            @default("cerrado") @db.VarChar(12)
   clave_unica                     String?                           @unique(map: "c_producto_no_conforme_clave_unica_key") @db.VarChar(191)
+  ejecutivo_cuenta                Int?
+  mantenimiento_ids               String?                           @db.VarChar(500)
   e_archivos_producto_no_conforme e_archivos_producto_no_conforme[]
 
   @@index([cliente_id], map: "c_producto_no_conforme_cliente_id_fkey")
   @@index([corpo_id], map: "c_producto_no_conforme_corpo_id_fkey")
   @@index([origen, regla, estado], map: "c_producto_no_conforme_origen_regla_estado_idx")
   @@index([registro_tabla, registro_id], map: "c_producto_no_conforme_registro_idx")
+  @@index([ejecutivo_cuenta], map: "c_producto_no_conforme_ejecutivo_idx")
 }
 
 model c_puesto_notas {
@@ -1450,6 +1454,24 @@ model c_imagenes_checklist_supervision {
   c_checklist_supervision c_checklist_supervision @relation(fields: [checklist_id], references: [id], onDelete: Cascade)
 
   @@index([checklist_id], map: "c_imagenes_checklist_supervision_id_fkey")
+}
+
+model c_archivos_checklist_supervision {
+  id                      Int                     @id @default(autoincrement())
+  name                    String                  @db.LongText
+  type                    String                  @db.VarChar(25)
+  extension               String                  @db.VarChar(25)
+  checklist_id            Int
+  original_name           String                  @db.LongText
+  is_main                 Boolean                 @default(false)
+  /// 'evaluacion' = foto de una sección de la evaluación; 'documento' = archivo que se subió a un documento del empleado en Planillas.
+  origen                  String                  @default("evaluacion") @db.VarChar(25)
+  /// Id del documento en Planillas (solo origen 'documento').
+  documento_id            Int?
+  c_checklist_supervision c_checklist_supervision @relation(fields: [checklist_id], references: [id], onDelete: Cascade)
+
+  @@index([checklist_id], map: "c_archivos_checklist_supervision_id_fkey")
+  @@index([documento_id], map: "c_archivos_checklist_supervision_doc_idx")
 }
 
 model c_imagenes_puesto_notas {
