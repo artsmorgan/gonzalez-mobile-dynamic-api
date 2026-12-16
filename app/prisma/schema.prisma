@@ -1361,6 +1361,7 @@ model refresh_token {
   puesto_id                                Int?
 
   @@index([empleadoId])
+  @@index([createdAt], map: "refresh_token_createdAt_idx")
 }
 
 model c_imagenes_registro_induccion_general {
@@ -1873,4 +1874,52 @@ model e_documento_asignacion {
 
   @@index([manual_puesto_id], map: "e_documento_asignacion_manual_idx")
   @@index([vigente], map: "e_documento_asignacion_vigente_idx")
+}
+
+/// Solicitud de vacaciones (módulo «Solicitud de vacaciones»): copia de la solicitud de permiso con sus propias tablas. `tipo`: Disfrute o Pago.
+model c_solicitud_vacaciones {
+  id                             Int                            @id @default(autoincrement())
+  created_at                     DateTime                       @default(now())
+  created_by                     Int
+  observaciones                  String?                        @db.LongText
+  ejecutivo_cuenta               Int
+  empleado_id                    Int
+  fecha_fin                      DateTime                       @db.DateTime(0)
+  fecha_inicio                   DateTime                       @db.DateTime(0)
+  firma_ejecutivo_cuenta_digital String?                        @db.LongText
+  firma_ejecutivo_cuenta_manual  String?                        @db.LongText
+  firma_responsable              String                         @db.LongText
+  reemplazo_obligatorio          Int?
+  turnos                         String                         @db.LongText
+  tipo                           String                         @db.VarChar(15)
+  plaza_id                       Int
+  accionPersonal_id              Int?
+  estado                         String                         @default("pendiente") @db.VarChar(15)
+  empresa_id                     Int                            @default(0)
+  cliente_id                     Int                            @default(0)
+  division_id                    Int                            @default(0)
+  contrato_id                    Int                            @default(0)
+  corpo_id                       Int                            @default(0)
+  puesto_id                      Int                            @default(0)
+  isActive                       Boolean                        @default(true)
+  motivo                         String                         @db.LongText
+  firma_empleado_manual          String                         @db.LongText
+  updated_at                               DateTime?               @db.DateTime(0)
+  updated_by                               Int?
+  c_archivos_solicitud_vacaciones   c_archivos_solicitud_vacaciones[]
+
+  @@index([empleado_id], map: "c_solicitud_vacaciones_empleado_id_fkey")
+}
+
+model c_archivos_solicitud_vacaciones {
+  id                  Int                 @id @default(autoincrement())
+  name                String              @db.LongText
+  type                String              @db.VarChar(25)
+  extension           String              @db.VarChar(25)
+  solicitud_id        Int
+  original_name       String              @db.LongText
+  is_main             Boolean             @default(false)
+  c_solicitud_vacaciones c_solicitud_vacaciones @relation(fields: [solicitud_id], references: [id], onDelete: Cascade)
+
+  @@index([solicitud_id], map: "c_archivos_solicitud_vacaciones_id_fkey")
 }
