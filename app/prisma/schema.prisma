@@ -1100,6 +1100,7 @@ model e_movimiento_llave {
   firma_entrega          String?  @db.LongText
   firma_recibe           String?  @db.LongText
   firma_responsable      String   @db.LongText
+  llave_devuelta         Boolean?
   e_llave                e_llave  @relation(fields: [llave_id], references: [id], onDelete: Cascade)
 
   @@index([llave_id], map: "e_movimiento_llave_llave_id_fkey")
