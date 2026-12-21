@@ -1384,7 +1384,7 @@ model e_actividades {
   nombre_actividad      String                 @db.VarChar(255)
   fecha_inicio          DateTime               @db.Date
   frecuencia            String                 @db.LongText
-  tipo_turno            String?                @default(dbgenerated("(_utf8mb4\\'D\\')")) @db.VarChar(10)
+  tipo_turno            String?                @default("D") @db.VarChar(10)
   es_revision_equipo    Boolean
   tipo_formulario       String?                @db.VarChar(40)
   descripcion_actividad String                 @db.LongText
